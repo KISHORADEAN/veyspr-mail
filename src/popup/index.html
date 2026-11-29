@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Veyspr Mail</title>
+    <link rel="stylesheet" href="../ui/theme.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <img src="../../icons/icon.svg" alt="" width="22" height="22" />
+          <span class="brand-name">VEYSPR<span class="brand-accent">MAIL</span></span>
+        </div>
+        <div class="topbar-actions">
+          <button id="themeToggle" class="icon-button" type="button" aria-label="Switch theme" title="Switch theme">◐</button>
+          <button id="openOptions" class="icon-button" type="button" aria-label="Open settings" title="Settings">⚙</button>
+        </div>
+      </header>
+
+      <div id="permissionBanner" class="banner banner-warn" role="status" hidden>
+        <span>Provider access is needed to create addresses and read mail.</span>
+        <button id="grantPermission" class="text-button" type="button">Grant</button>
+      </div>
+
+      <section class="address-card" aria-label="Active address">
+        <div class="address-meta">
+          <span id="providerBadge" class="badge">mail.tm</span>
+          <span id="addressCount" class="muted small">0 / 10</span>
+          <button id="fillPage" class="text-button small" type="button" hidden>Fill on page</button>
+        </div>
+        <button id="copyAddress" class="address-copy" type="button" aria-label="Copy active email address" title="Copy address">
+          <span id="addressText">No address yet</span>
+          <span class="copy-hint" aria-hidden="true">copy</span>
+        </button>
+        <div class="address-controls">
+          <label class="sr-only" for="addressSelect">Saved addresses</label>
+          <select id="addressSelect" class="select"></select>
+          <button id="newAddress" class="button button-primary" type="button">Generate</button>
+        </div>
+        <p id="addressHint" class="muted small"></p>
+      </section>
+
+      <nav class="tabs" role="tablist" aria-label="Views">
+        <button class="tab is-active" id="inboxTab" role="tab" aria-controls="inboxView" aria-selected="true" data-view="inbox" type="button">Inbox</button>
+        <button class="tab" id="passwordTab" role="tab" aria-controls="passwordView" aria-selected="false" tabindex="-1" data-view="passwords" type="button">Passwords</button>
+      </nav>
+
+      <div id="statusBanner" class="banner banner-error" role="alert" hidden>
+        <span id="statusText"></span>
+        <button id="dismissStatus" class="text-button" type="button" aria-label="Dismiss message">×</button>
+      </div>
+
+      <main class="content">
+        <section id="inboxView" class="view" role="tabpanel" aria-labelledby="inboxTab" aria-label="Inbox">
+          <div class="inbox-toolbar">
+            <label class="sr-only" for="search">Search messages</label>
+            <input id="search" class="input" type="search" placeholder="Search sender, subject…" autocomplete="off" />
+            <button id="refresh" class="button button-ghost" type="button" aria-label="Refresh inbox" title="Refresh inbox">↻</button>
+          </div>
+          <p id="inboxStatus" class="muted small" aria-live="polite"></p>
+          <ul id="messageList" class="message-list" aria-label="Messages"></ul>
+          <div id="emptyInbox" class="empty" hidden>
+            <p class="empty-title">Inbox is empty</p>
+            <p class="muted small">Verification messages will appear here after you refresh.</p>
+          </div>
+          <div id="noAddress" class="empty" hidden>
+            <p class="empty-title">No address yet</p>
+            <p class="muted small">Generate a temporary address to start receiving mail. You can keep up to 10.</p>
+            <button id="generateEmpty" class="button button-primary" type="button">Generate address</button>
+          </div>
+        </section>
+
+        <section id="passwordView" class="view" role="tabpanel" aria-labelledby="passwordTab" aria-label="Password generator" hidden>
+          <p class="muted small">Generated locally with Web Crypto. Never sent anywhere, never saved.</p>
+          <div id="passwordOutput" class="password-output" aria-live="polite">—</div>
+          <div class="password-actions">
+            <button id="generatePassword" class="button button-primary" type="button">Generate</button>
+            <button id="copyPassword" class="button button-ghost" type="button">Copy</button>
+          </div>
+          <div class="field">
+            <div class="field-head">
+              <label for="passwordLength">Length</label>
+              <output id="passwordLengthValue" for="passwordLength">20</output>
+            </div>
+            <input id="passwordLength" type="range" min="8" max="64" step="1" value="20" />
+          </div>
+          <fieldset class="field checks">
+            <legend>Character sets</legend>
+            <label><input id="pwLower" type="checkbox" checked /> Lowercase</label>
+            <label><input id="pwUpper" type="checkbox" checked /> Uppercase</label>
+            <label><input id="pwDigits" type="checkbox" checked /> Digits</label>
+            <label><input id="pwSymbols" type="checkbox" checked /> Symbols</label>
+          </fieldset>
+        </section>
+
+        <section id="detailView" class="view" aria-label="Message" hidden>
+          <button id="backToInbox" class="button button-ghost back" type="button">← Inbox</button>
+          <article class="message">
+            <h2 id="detailSubject" class="detail-subject"></h2>
+            <p id="detailFrom" class="message-from"></p>
+            <p id="detailDate" class="muted small"></p>
+            <div class="detail-actions">
+              <button id="copyMessage" class="button button-ghost" type="button">Copy message text</button>
+            </div>
+            <div id="otpSection" class="otp-section" hidden>
+              <h3 class="section-title">Possible verification codes</h3>
+              <p class="muted small">Detected from the message text. Check the original message before using one.</p>
+              <div id="otpList" class="chip-list"></div>
+            </div>
+            <div id="linkSection" class="link-section" hidden>
+              <h3 class="section-title">Links in this message</h3>
+              <p class="muted small">Veyspr never opens links automatically. Check the hostname first.</p>
+              <ul id="linkList" class="link-list"></ul>
+            </div>
+            <h3 class="section-title">Message</h3>
+            <pre id="detailBody" class="message-body"></pre>
+          </article>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>Free · open source · no tracking</span>
+        <a id="providerLink" href="https://mail.tm" rel="noopener noreferrer">Powered by mail.tm</a>
+      </footer>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Veyspr Mail · Settings</title>
+    <link rel="stylesheet" href="../ui/theme.css" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="page-header">
+        <div class="brand">
+          <img src="../../icons/icon.svg" alt="" width="34" height="34" />
+          <div>
+            <p class="wordmark">VEYSPR<span>MAIL</span></p>
+            <p class="muted small">Your Inbox. Your Other Identity.</p>
+          </div>
+        </div>
+        <span class="badge" id="versionBadge">v0.1.0</span>
+      </header>
+
+      <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+      <main class="grid">
+        <section class="card" aria-labelledby="appearance-title">
+          <h2 id="appearance-title">Appearance</h2>
+          <p class="muted small">Applies to the popup and this page. “System” follows your Firefox theme.</p>
+          <div class="row">
+            <label for="theme">Theme</label>
+            <select id="theme" class="control">
+              <option value="system">System</option>
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="refresh-title">
+          <h2 id="refresh-title">Inbox refresh</h2>
+          <div class="row">
+            <label for="autoRefresh">Periodic checks in the background</label>
+            <input id="autoRefresh" type="checkbox" />
+          </div>
+          <div class="row">
+            <label for="refreshMinutes">Interval</label>
+            <select id="refreshMinutes" class="control">
+              <option value="1">Every minute</option>
+              <option value="5">Every 5 minutes</option>
+              <option value="15">Every 15 minutes</option>
+              <option value="30">Every 30 minutes</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="notifications">Notify me about new messages</label>
+            <input id="notifications" type="checkbox" />
+          </div>
+          <p class="muted small">
+            Background checks run only when periodic checks and notifications are both enabled, and
+            Firefox is running. Notifications never include message contents. Delivery is periodic,
+            not real-time. Provider limits still apply.
+          </p>
+        </section>
+
+        <section class="card wide" aria-labelledby="addresses-title">
+          <h2 id="addresses-title">Saved addresses</h2>
+          <p class="muted small">
+            Veyspr Mail keeps at most 10 addresses. Removing an address here only removes it from this
+            browser. The account and its messages may continue to exist at the provider until you
+            delete it there.
+          </p>
+          <ul id="addressList" class="address-list"></ul>
+          <p id="noAddresses" class="muted small" hidden>No saved addresses yet. Generate one from the popup.</p>
+        </section>
+
+        <section class="card" aria-labelledby="password-title">
+          <h2 id="password-title">Password defaults</h2>
+          <p class="muted small">Used by the popup generator. Passwords are never stored.</p>
+          <div class="row">
+            <label for="passwordLength">Length</label>
+            <input id="passwordLength" class="control" type="number" min="8" max="64" step="1" value="20" />
+          </div>
+          <div class="checks">
+            <label><input id="pwLower" type="checkbox" checked /> Lowercase</label>
+            <label><input id="pwUpper" type="checkbox" checked /> Uppercase</label>
+            <label><input id="pwDigits" type="checkbox" checked /> Digits</label>
+            <label><input id="pwSymbols" type="checkbox" checked /> Symbols</label>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="data-title">
+          <h2 id="data-title">Local data</h2>
+          <p class="muted small">
+            Veyspr caches message summaries for 24 hours to make the popup fast. Provider account
+            passwords are stored locally so the extension can re-authenticate; they are not sent
+            anywhere except the provider’s token endpoint.
+          </p>
+          <div class="actions">
+            <button id="clearCache" class="button" type="button">Clear cached messages</button>
+            <button id="clearData" class="button button-danger" type="button">Remove all local data</button>
+          </div>
+        </section>
+
+        <section class="card wide" aria-labelledby="providers-title">
+          <h2 id="providers-title">Providers</h2>
+          <p class="muted small">
+            Only providers verified against official, live APIs are enabled. Capabilities are reported
+            per provider — optional methods are never assumed to exist.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Provider</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Create</th>
+                  <th scope="col">Inbox</th>
+                  <th scope="col">Read</th>
+                  <th scope="col">Delete</th>
+                  <th scope="col">Rate limit</th>
+                </tr>
+              </thead>
+              <tbody id="providerRows"></tbody>
+            </table>
+          </div>
+          <p class="muted small" id="attribution"></p>
+        </section>
+
+        <section class="card wide" aria-labelledby="privacy-title">
+          <h2 id="privacy-title">Privacy &amp; limits</h2>
+          <ul class="notes">
+            <li>No ads, analytics, telemetry, or tracking SDKs. No Veyspr backend.</li>
+            <li>Message HTML is converted to plain text and never rendered or executed.</li>
+            <li>Links are never opened automatically; Veyspr shows the hostname and waits for you.</li>
+            <li>OTP detection is a local heuristic. A detected number may not be a verification code.</li>
+            <li>Temporary email reduces exposure; it does not guarantee anonymity.</li>
+            <li>Removing local data does not delete anything stored by the provider.</li>
+            <li>No end-to-end encryption is implemented or claimed.</li>
+          </ul>
+        </section>
+      </main>
+
+      <footer class="page-footer">
+        <span>Veyspr Mail · free and open source · MIT license</span>
+        <span>Provider integrations belong to their operators.</span>
+      </footer>
+    </div>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

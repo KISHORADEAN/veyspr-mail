@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "Veyspr Mail",
+  "short_name": "Veyspr",
+  "version": "0.1.0",
+  "description": "Your Inbox. Your Other Identity. Manage temporary email addresses and verification messages from Firefox.",
+  "homepage_url": "https://github.com/veyspr/veyspr-mail",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "veyspr-mail@veyspr.dev",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications",
+    "activeTab",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://api.mail.tm/*"
+  ],
+  "background": {
+    "scripts": ["src/background/background.js"],
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Veyspr Mail",
+    "default_popup": "src/popup/index.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "options_ui": {
+    "page": "src/options/index.html",
+    "open_in_tab": true
+  }
+}

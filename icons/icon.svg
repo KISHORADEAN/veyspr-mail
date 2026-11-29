@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Veyspr Mail">
+  <rect width="96" height="96" rx="20" fill="#07080c"/>
+  <rect x="1.5" y="1.5" width="93" height="93" rx="18.5" fill="none" stroke="#1e2532" stroke-width="3"/>
+  <path d="M22 30h52v38a4 4 0 0 1-4 4H26a4 4 0 0 1-4-4z" fill="#0d1017" stroke="#b8ff3d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M23 32l25 19 25-19" fill="none" stroke="#b8ff3d" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="48" cy="56" rx="11" ry="6.5" fill="none" stroke="#62e6ea" stroke-width="2.5"/>
+  <circle cx="48" cy="56" r="2.8" fill="#62e6ea"/>
+</svg>
