@@ -1,9 +1,13 @@
+/*
+ * Firefox sizes the panel to the document, up to 800x600. Do not use
+ * height: 100vh here: inside a panel vh is the *initial* viewport, which
+ * squeezes the app to a few pixels and clips everything below.
+ */
 .app {
   display: flex;
   flex-direction: column;
   width: 400px;
-  height: 600px;
-  max-height: 100vh;
+  max-height: 600px;
   overflow: hidden;
 }
 
@@ -215,6 +219,7 @@
 
 .content {
   flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
 }

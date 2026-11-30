@@ -281,9 +281,18 @@ async function ensurePermission(providerId, interactive = false) {
   const definition = providerDefinition(providerId);
   if (!definition) return false;
   const origin = `${new URL(definition.baseUrl).origin}/*`;
+
+  if (!interactive) {
+    try {
+      return await browser.permissions.contains({ origins: [origin] });
+    } catch {
+      return false;
+    }
+  }
+
+  // Call request() first: Firefox only shows the prompt while the click still
+  // counts as a user gesture, and an await before it can consume that gesture.
   try {
-    if (await browser.permissions.contains({ origins: [origin] })) return true;
-    if (!interactive) return false;
     const granted = await browser.permissions.request({ origins: [origin] });
     if (granted) els.permissionBanner.hidden = true;
     return granted;
