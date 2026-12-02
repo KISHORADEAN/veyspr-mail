@@ -599,10 +599,14 @@ function bindEvents() {
   });
 
   els.addressSelect.addEventListener('change', async () => {
-    state.activeAddressId = els.addressSelect.value || null;
+    const selectedAddressId = els.addressSelect.value || null;
+    state.activeAddressId = selectedAddressId;
     await store.setActiveAddressId(state.activeAddressId);
     renderAddressPanel();
     renderInbox();
+    const inFlightRefresh = refreshPromise;
+    if (inFlightRefresh) await inFlightRefresh;
+    if (state.activeAddressId !== selectedAddressId) return;
     refresh({ manual: false });
   });
 
