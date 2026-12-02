@@ -162,7 +162,8 @@ async function ensureProviderPermission(providerId) {
   const definition = state.providers.find((provider) => provider.id === providerId);
   if (!definition) return false;
   const origin = `${new URL(definition.baseUrl).origin}/*`;
-  if (await browser.permissions.contains({ origins: [origin] })) return true;
+  // Request immediately from the click handler; awaiting contains() first
+  // consumes Firefox's transient user gesture and suppresses the permission prompt.
   return browser.permissions.request({ origins: [origin] });
 }
 
