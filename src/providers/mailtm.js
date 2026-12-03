@@ -79,6 +79,7 @@ export function createMailTmProvider({
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     let response;
+    let raw;
 
     try {
       response = await fetchImpl(`${baseUrl}${path}`, {
@@ -93,6 +94,7 @@ export function createMailTmProvider({
         body: body ? JSON.stringify(body) : undefined,
         signal: controller.signal,
       });
+      raw = await response.text();
     } catch (error) {
       if (controller.signal.aborted) {
         throw new ProviderError('timeout', 'The provider request timed out.', { cause: error });
@@ -102,7 +104,6 @@ export function createMailTmProvider({
       clearTimeout(timer);
     }
 
-    const raw = await response.text();
     let data = null;
     if (raw) {
       try {

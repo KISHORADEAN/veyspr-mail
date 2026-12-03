@@ -155,6 +155,29 @@ test('rejects malformed provider payloads', async () => {
   await assert.rejects(provider.checkStatus(), (error) => error.code === 'invalid_response');
 });
 
+test('times out a response whose body stalls after headers arrive', async () => {
+  const fetchImpl = async (url, options) => ({
+    ok: true,
+    status: 200,
+    headers: { get: () => null },
+    text: () =>
+      new Promise((resolve, reject) => {
+        options.signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
+      }),
+  });
+  const provider = createMailTmProvider({
+    baseUrl: 'https://api.example.test',
+    fetchImpl,
+    timeoutMs: 20,
+  });
+  const outcome = await Promise.race([
+    provider.checkStatus().then(() => 'resolved', (error) => error.code),
+    new Promise((resolve) => setTimeout(() => resolve('still-pending'), 60)),
+  ]);
+
+  assert.equal(outcome, 'timeout');
+});
+
 test('times out hung requests', async () => {
   const fetchImpl = (url, options) =>
     new Promise((resolve, reject) => {
