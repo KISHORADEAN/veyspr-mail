@@ -77,6 +77,7 @@ const els = {
 };
 
 let refreshPromise = null;
+let addressCreationInFlight = false;
 let refreshTimer = null;
 let toastTimer = null;
 
@@ -312,22 +313,26 @@ async function updatePermissionBanner() {
 }
 
 async function handleGenerate() {
-  const definition = state.providers[0];
-  if (!definition) return;
-  if (!canAddAddress(state.addresses)) {
-    setStatus(`Veyspr Mail keeps at most ${MAX_ADDRESSES} addresses. Remove one in Settings first.`, 'warn');
-    return;
-  }
-  setStatus('');
-
-  if (!(await ensurePermission(definition.id, true))) {
-    setStatus('Provider access was not granted, so no address was created.');
-    return;
-  }
-
+  if (addressCreationInFlight) return;
+  addressCreationInFlight = true;
   els.newAddress.disabled = true;
+  els.generateEmpty.disabled = true;
   els.newAddress.textContent = 'Working…';
+
   try {
+    const definition = state.providers[0];
+    if (!definition) return;
+    if (!canAddAddress(state.addresses)) {
+      setStatus(`Veyspr Mail keeps at most ${MAX_ADDRESSES} addresses. Remove one in Settings first.`, 'warn');
+      return;
+    }
+    setStatus('');
+
+    if (!(await ensurePermission(definition.id, true))) {
+      setStatus('Provider access was not granted, so no address was created.');
+      return;
+    }
+
     const provider = createProvider(definition.id);
     const created = await provider.createAddress();
     const next = addAddress(state.addresses, created);
@@ -343,7 +348,9 @@ async function handleGenerate() {
   } catch (error) {
     setStatus(toUserMessage(error));
   } finally {
+    addressCreationInFlight = false;
     els.newAddress.textContent = 'Generate';
+    els.generateEmpty.disabled = !canAddAddress(state.addresses);
     renderAddressPanel();
   }
 }
