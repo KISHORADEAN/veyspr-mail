@@ -285,6 +285,11 @@ function bindDataActions() {
     els.autoRefresh.checked = state.settings.autoRefresh;
     els.notifications.checked = state.settings.notifications;
     els.refreshMinutes.value = String(state.settings.refreshMinutes);
+    els.passwordLength.value = String(state.settings.password.length);
+    els.pwLower.checked = state.settings.password.lowercase;
+    els.pwUpper.checked = state.settings.password.uppercase;
+    els.pwDigits.checked = state.settings.password.digits;
+    els.pwSymbols.checked = state.settings.password.symbols;
     renderAddresses();
     setStatus('All local Veyspr Mail data was removed.');
   });
